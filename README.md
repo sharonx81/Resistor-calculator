@@ -3,8 +3,8 @@
 A calculator for resistors, capacitors and inductors that runs in the browser.
 <br>מחשבון לנגדים, קבלים וסלילים שפועל בדפדפן.
 
-**Current version: 1.0**
-<br>**גרסה נוכחית: 1.0**
+**Current version: 1.1**
+<br>**גרסה נוכחית: 1.1**
 
 ## Features / מה יש כאן
 
@@ -20,6 +20,11 @@ A calculator for resistors, capacitors and inductors that runs in the browser.
   <br>עברית ואנגלית, מצב בהיר ומצב כהה.
 
 ## Changelog / יומן שינויים
+
+### 1.1 (2026-12-31)
+
+- Added a preview image, title and description for shared links, such as in WhatsApp.
+  <br>נוספו תמונת תצוגה, כותרת ותיאור ללינק כשמשתפים אותו, למשל בוואטסאפ.
 
 ### 1.0 (2026-12-31)
 
