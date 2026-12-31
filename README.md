@@ -1,4 +1,4 @@
-# Component calculator / מחשבון רכיבים
+# Resistor Calculator / מחשבון נגדים
 
 A calculator for resistors, capacitors and inductors that runs in the browser.
 <br>מחשבון לנגדים, קבלים וסלילים שפועל בדפדפן.

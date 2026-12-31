@@ -1,18 +1,18 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
-<title>מחשבון רכיבים</title>
-<meta name="claude:search" content="Electronics component calculator in Hebrew and English with light and dark modes. Converts resistor color bands to ohms and back, reads SMD, capacitor and inductor markings, and checks resistor power by package. A large drawn resistor sits on a teal band above the controls. Also: resistor color code calculator, מחשבון צבעי נגדים.">
+<title>מחשבון נגדים</title>
+<meta name="claude:search" content="Resistor Calculator in Hebrew and English with light and dark modes. Converts resistor color bands to ohms and back, reads SMD, capacitor and inductor markings, and checks resistor power by package. A large drawn resistor sits on a teal band above the controls. Also: resistor color code calculator, מחשבון צבעי נגדים.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="צבעי נגדים, קודי SMD, הספק, קבלים וסלילים. בעברית ובאנגלית.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="מחשבון רכיבים">
+<meta property="og:title" content="מחשבון נגדים">
 <meta property="og:description" content="צבעי נגדים, קודי SMD, הספק, קבלים וסלילים. בעברית ובאנגלית.">
 <meta property="og:url" content="https://sharonx81.github.io/Resistor-calculator/">
-<meta property="og:image" content="https://sharonx81.github.io/Resistor-calculator/preview.png">
+<meta property="og:image" content="https://sharonx81.github.io/Resistor-calculator/preview.png?n=2">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="ציור של נגד עם פסי צבע והכיתוב מחשבון רכיבים">
+<meta property="og:image:alt" content="ציור של נגד עם פסי צבע והכיתוב מחשבון נגדים">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
 <style>
@@ -61,7 +61,7 @@ bdi{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
 #d1,#d2,#d3,#ct{direction:ltr}
 svg .bd{cursor:pointer}
 </style></head><body>
-<header><h1 data-t="title">מחשבון רכיבים</h1><button id="mode"></button><button id="lang"></button></header>
+<header><h1 data-t="title">מחשבון נגדים</h1><button id="mode"></button><button id="lang"></button></header>
 <nav id="nav"><a href="#resistor" data-t="resistor">נגד</a><a href="#power" data-t="power">הספק</a><a href="#capacitor" data-t="capacitor">קבל</a><a href="#inductor" data-t="inductor">סליל</a></nav>
 
 <main>
@@ -113,7 +113,7 @@ svg .bd{cursor:pointer}
 </main>
 <script>{
 const $=i=>document.getElementById(i);
-const HE={title:'מחשבון רכיבים',resistor:'נגד',power:'הספק',capacitor:'קבל',inductor:'סליל',light:'בהיר',dark:'כהה',
+const HE={title:'מחשבון נגדים',resistor:'נגד',power:'הספק',capacitor:'קבל',inductor:'סליל',light:'בהיר',dark:'כהה',
 byColor:'לפי צבעים',byOhm:'לפי התנגדות',ohms:'התנגדות',smdTitle:'קוד על נגד SMD',smdIn:'הקלידו את הקוד שמודפס על הנגד',known:'מה ידוע',volt:'מתח על הנגד (V)',amp:'זרם דרך הנגד (mA)',watt:'הספק (W)',amount:'ערך',temp:'טמפרטורת סביבה (°C)',axial:'רגליים (Axial)',
 pnote:'הספק נקוב עד 70°C, ומעליו ירידה ליניארית. ערכי SMD לפי סדרת Yageo RC, ורכיבי רגליים לפי מידות Yageo MFR. ברכיבי רגליים המתח המרבי מחושב לפי הספק בלבד, לכן בהתנגדות גבוהה בדקו בדף הנתונים. מומלץ לא לעבור 50% עומס.',
 byCode:'לפי סימון',capIn:'מה כתוב על הקבל',byCap:'לפי קיבול',cap:'קיבול',tol:'סטייה',capNote:'הסימון מתעדכן על הציור. קוד בן שלוש ספרות הוא תמיד בפיקו־פאראד: שתי ספרות ומספר האפסים אחריהן.',diel:'סוג חומר קרמי',dmin:'טמפרטורה מינימלית',dmax:'טמפרטורה מקסימלית',dchg:'שינוי קיבול',c0g:'קבלי C0G (נקראים גם NP0) הם סוג נפרד ויציב במיוחד: 0±30 ppm/°C.',
@@ -122,7 +122,7 @@ bands:'פסים',d:'ספרה',mult:'מכפיל',tcr:'מקדם טמפ׳',none:'ל
 fit:'המארז הקטן ביותר עד 50% עומס',nofit:'אין מתאים ברשימה',rated:'נקוב',vmax:'מתח מרבי',imax:'זרם מרבי',over:'חורג',load:'עומס',vlim:'מתח חורג',
 fixv:'הקלידו ערך תקין בכל השדות',upto:'עד',volts:'מתח נקוב',unread:'הסימון לא זוהה',nocode:'אין קוד תלת־ספרתי לערך הזה',dl:(a,b,c)=>`${a} עד ${b}, שינוי ${c}`,
 black:'שחור',brown:'חום',red:'אדום',orange:'כתום',yellow:'צהוב',green:'ירוק',blue:'כחול',violet:'סגול',grey:'אפור',white:'לבן',gold:'זהב',silver:'כסף',pink:'ורוד'};
-const EN={title:'Component calculator',resistor:'Resistor',power:'Power',capacitor:'Capacitor',inductor:'Inductor',light:'Light',dark:'Dark',
+const EN={title:'Resistor Calculator',resistor:'Resistor',power:'Power',capacitor:'Capacitor',inductor:'Inductor',light:'Light',dark:'Dark',
 byColor:'From colors',byOhm:'From resistance',ohms:'Resistance',smdTitle:'Code on an SMD resistor',smdIn:'Type the code printed on the resistor',known:'What you know',volt:'Voltage across it (V)',amp:'Current through it (mA)',watt:'Power (W)',amount:'Value',temp:'Ambient temperature (°C)',axial:'Through-hole (axial)',
 pnote:'Rated power holds up to 70°C and falls linearly above it. SMD figures follow the Yageo RC series, through-hole sizes the Yageo MFR series. For through-hole parts the maximum voltage comes from power alone, so check the datasheet at high resistance. Staying under 50% load is good practice.',
 byCode:'From the marking',capIn:'What is printed on the capacitor',byCap:'From capacitance',cap:'Capacitance',tol:'Tolerance',capNote:'The marking on the drawing updates. A three-digit code is always in picofarads: two digits, then the number of zeros.',diel:'Ceramic type',dmin:'Lowest temperature',dmax:'Highest temperature',dchg:'Capacitance change',c0g:'C0G (also called NP0) is a separate, very stable class: 0±30 ppm/°C.',
@@ -236,7 +236,7 @@ const renderD=()=>{const D1={X:'−55°C',Y:'−30°C',Z:'+10°C'},D2={4:'+65°C
 const V=['resistor','power','capacitor','inductor'];
 const route=()=>{const h=V.includes(location.hash.slice(1))?location.hash.slice(1):S.view&&V.includes(S.view)?S.view:V[0];S.view=h;for(const v of V)$('s-'+v).hidden=v!==h;for(const a of $('nav').children){const on=a.hash==='#'+h;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(on)$('nav').scrollLeft+=a.getBoundingClientRect().left-$('nav').getBoundingClientRect().left-60}save()};
 const isDark=()=>getComputedStyle(document.body).colorScheme==='dark'||(getComputedStyle(document.body).colorScheme!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches);
-const shell=()=>{const h=document.documentElement;h.lang=S.lang;h.dir=S.lang==='he'?'rtl':'ltr';S.mode?document.body.dataset.mode=S.mode:delete document.body.dataset.mode;for(const e of document.querySelectorAll('[data-t]'))e.textContent=t(e.dataset.t);$('lang').textContent=S.lang==='he'?'English':'עברית';$('mode').textContent=t(isDark()?'light':'dark')};
+const shell=()=>{const h=document.documentElement;h.lang=S.lang;h.dir=S.lang==='he'?'rtl':'ltr';document.title=t('title');S.mode?document.body.dataset.mode=S.mode:delete document.body.dataset.mode;for(const e of document.querySelectorAll('[data-t]'))e.textContent=t(e.dataset.t);$('lang').textContent=S.lang==='he'?'English':'עברית';$('mode').textContent=t(isDark()?'light':'dark')};
 const all=()=>{shell();renderBands('r');renderBands('l');renderP();renderC();renderD()};
 const start=d=>{let o=null;try{o=JSON.parse(localStorage.getItem('comp-calc'))}catch{}
  if(d&&d.r)o=d;if(o&&o.r)S={...DEF,...o};
