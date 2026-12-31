@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<title>מחשבון רכיבים</title>
+<meta name="claude:search" content="Electronics component calculator in Hebrew and English with light and dark modes. Converts resistor color bands to ohms and back, reads SMD, capacitor and inductor markings, and checks resistor power by package. A large drawn resistor sits on a teal band above the controls. Also: resistor color code calculator, מחשבון צבעי נגדים.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1719);--ink:light-dark(#10262b,#eaf3f3);--mut:light-dark(#4c6268,#a3b9bc);--stage:light-dark(#0f6474,#0b3b45);--soft:light-dark(#e9f2f1,#16272a);--line:light-dark(#b9cbcc,#36494d);--acc:light-dark(#c8410c,#ff8a55);--on:light-dark(#ffffff,#1a0b03);--bad:light-dark(#b3161f,#ff8f8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-mode=light]{color-scheme:light}body[data-mode=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,Arial,sans-serif;overflow-x:clip}
+header,nav,.stage,.body{padding-inline:max(16px,calc((100vw - 1080px)/2))}
+header{display:flex;align-items:center;gap:8px;padding-block:12px;background:var(--stage);color:#fff}
+h1{font-size:24px;line-height:1.1;margin:0;flex:1}
+h2{font-size:21px;line-height:1.2;margin:0 0 12px}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:8px}
+button{cursor:pointer;border:1px solid var(--line);background:var(--bg);padding:6px 14px}
+header button{background:transparent;color:#fff;border-color:#ffffff80}
+input,select{width:100%;border:1px solid var(--line);background:var(--bg);padding:6px 10px}
+input{direction:ltr;text-align:left}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+nav{display:flex;gap:4px;overflow-x:auto;background:var(--stage)}
+nav a{flex:none;color:#fff;text-decoration:none;padding:10px 12px;border-radius:8px 8px 0 0}
+nav a[aria-current]{background:var(--bg);color:var(--ink);font-weight:700}
+.stage{background:var(--stage);color:#fff;padding-block:20px 26px;border-top:6px solid var(--bg)}
+.stage svg{display:block;width:100%;max-width:680px;margin:auto;height:auto}
+.big{font-size:clamp(34px,8vw,52px);font-weight:700;line-height:1.1;text-align:center;margin:6px 0 2px}
+.sub{text-align:center;margin:0;min-height:24px}
+.body{padding-block:26px 48px;display:grid;gap:34px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:34px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:12px}.row>label{flex:1 1 130px}
+label{display:block;font-size:14px;color:var(--mut)}label>input,label>select,label>.f{color:var(--ink);margin-top:4px;font-size:16px}
+.f{display:grid;grid-template-columns:1fr 86px;gap:6px;direction:ltr}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.pal button{padding:0;overflow:hidden;text-align:center;font-size:14px}
+.pal i{display:block;height:34px;border-bottom:1px solid var(--line)}.pal b{display:block;padding-top:4px}.pal span{display:block;padding-bottom:5px}
+.pal [aria-pressed=true]{outline:3px solid var(--acc)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:0}dt{color:var(--mut)}dd{margin:0;font-weight:500}
+.note{font-size:14px;color:var(--mut);margin:10px 0 0;max-width:68ch}.err{color:var(--bad)}
+bdi{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.pk{display:grid;grid-template-columns:86px 1fr 1fr 1fr;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.pk small{display:block;color:var(--mut);font-size:13px}
+.pk .d{direction:ltr;height:44px;display:flex;align-items:center}
+.chip{background:#222;border-inline:solid #c9ced0;box-sizing:border-box}.ax{background:#7db8d6;border-radius:5px;box-shadow:0 0 0 1px #0003}
+.bar{grid-column:1/-1;display:flex;gap:10px;align-items:center;font-size:14px}.bar div{flex:1;height:10px;background:var(--soft);border-radius:5px;overflow:hidden}.bar div i{display:block;height:100%;background:light-dark(#0f6474,#54b8c8)}.bar.no i{background:var(--bad)}.bar.no{color:var(--bad);font-weight:700}
+[hidden]{display:none!important}
+#d1,#d2,#d3,#ct{direction:ltr}
+svg .bd{cursor:pointer}
+</style></head><body>
+<header><h1 data-t="title">מחשבון רכיבים</h1><button id="mode"></button><button id="lang"></button></header>
+<nav id="nav"><a href="#resistor" data-t="resistor">נגד</a><a href="#power" data-t="power">הספק</a><a href="#capacitor" data-t="capacitor">קבל</a><a href="#inductor" data-t="inductor">סליל</a></nav>
+
+<main>
+<section id="s-resistor">
+ <div class="stage"><div id="rsvg"></div><p class="big" id="rbig"></p><p class="sub" id="rsub"></p></div>
+ <div class="body">
+  <div class="two">
+   <div><h2 data-t="byColor">לפי צבעים</h2><div class="seg" id="rcount"></div><div class="seg" id="rtabs"></div><div class="pal" id="rpal"></div></div>
+   <div><h2 data-t="byOhm">לפי התנגדות</h2>
+    <label><span data-t="ohms">התנגדות</span><span class="f"><input id="rv" inputmode="decimal" autocomplete="off"><select id="ru"></select></span></label>
+    <p class="note" id="rnote"></p>
+    <h2 style="margin-top:26px" data-t="smdTitle">קוד על נגד SMD</h2>
+    <label><span data-t="smdIn">הקלידו את הקוד שמודפס על הנגד</span><input id="rsmd" placeholder="472 / 4R7 / 4701 / 01C" autocomplete="off"></label>
+    <p class="note" id="rsmdnote"></p>
+    <dl id="rdl" style="margin-top:20px"></dl></div>
+  </div></div>
+</section>
+
+<section id="s-power" hidden>
+ <div class="stage"><p class="big" id="pbig"></p><p class="sub" id="psub"></p></div>
+ <div class="body"><div>
+  <div class="row"><label><span data-t="ohms">התנגדות</span><span class="f"><input id="pr" inputmode="decimal" autocomplete="off"><select id="pru"></select></span></label>
+  <label><span data-t="known">מה ידוע</span><select id="pk"><option value="V" data-t="volt">מתח על הנגד (V)</option><option value="I" data-t="amp">זרם דרך הנגד (mA)</option><option value="P" data-t="watt">הספק (W)</option></select></label>
+  <label><span data-t="amount">ערך</span><input id="pv" inputmode="decimal" autocomplete="off"></label>
+  <label><span data-t="temp">טמפרטורת סביבה (°C)</span><input id="pt" inputmode="numeric" autocomplete="off"></label></div>
+  <div class="seg" id="pseg"><button data-k="smd">SMD</button><button data-k="ax" data-t="axial">רגליים (Axial)</button></div>
+  <div id="plist"></div>
+  <p class="note" data-t="pnote"></p></div></div>
+</section>
+
+<section id="s-capacitor" hidden>
+ <div class="stage"><div id="csvg"></div><p class="big" id="cbig"></p><p class="sub" id="csub"></p></div>
+ <div class="body"><div class="two">
+  <div><h2 data-t="byCode">לפי סימון</h2><label><span data-t="capIn">מה כתוב על הקבל</span><input id="cc" autocomplete="off" placeholder="104K / 2A473J / 4n7"></label><p class="note" id="cnote"></p><div class="seg" id="cex" style="margin-top:12px"></div></div>
+  <div><h2 data-t="byCap">לפי קיבול</h2><div class="row"><label><span data-t="cap">קיבול</span><span class="f"><input id="cv" inputmode="decimal" autocomplete="off"><select id="cu"></select></span></label>
+   <label><span data-t="tol">סטייה</span><select id="ct"></select></label></div><p class="note" data-t="capNote"></p></div></div>
+  <div><h2 data-t="diel">סוג חומר קרמי</h2><div class="row"><label><span data-t="dmin">טמפרטורה מינימלית</span><select id="d1"></select></label><label><span data-t="dmax">טמפרטורה מקסימלית</span><select id="d2"></select></label><label><span data-t="dchg">שינוי קיבול</span><select id="d3"></select></label></div><p id="dout" style="margin:0"></p><p class="note" data-t="c0g"></p></div>
+ </div>
+</section>
+
+<section id="s-inductor" hidden>
+ <div class="stage"><div id="lsvg"></div><p class="big" id="lbig"></p><p class="sub" id="lsub"></p></div>
+ <div class="body"><div class="two">
+  <div><h2 data-t="byColor">לפי צבעים</h2><div class="seg" id="ltabs"></div><div class="pal" id="lpal"></div></div>
+  <div><h2 data-t="byInd">לפי השראות</h2><label><span data-t="ind">השראות</span><span class="f"><input id="lv" inputmode="decimal" autocomplete="off"><select id="lu"></select></span></label><p class="note" id="lnote"></p>
+  <h2 style="margin-top:26px" data-t="lsmdT">קוד על סליל SMD</h2><label><span data-t="lsmdIn">הקלידו את הקוד שמודפס על הסליל</span><input id="lsmd" placeholder="101 / 4R7 / R47 / 47N" autocomplete="off"></label><p class="note" id="lsmdnote"></p></div></div></div>
+</section>
+
+</main>
+<script>{
+const $=i=>document.getElementById(i);
+const HE={title:'מחשבון רכיבים',resistor:'נגד',power:'הספק',capacitor:'קבל',inductor:'סליל',light:'בהיר',dark:'כהה',
+byColor:'לפי צבעים',byOhm:'לפי התנגדות',ohms:'התנגדות',smdTitle:'קוד על נגד SMD',smdIn:'הקלידו את הקוד שמודפס על הנגד',known:'מה ידוע',volt:'מתח על הנגד (V)',amp:'זרם דרך הנגד (mA)',watt:'הספק (W)',amount:'ערך',temp:'טמפרטורת סביבה (°C)',axial:'רגליים (Axial)',
+pnote:'הספק נקוב עד 70°C, ומעליו ירידה ליניארית. ערכי SMD לפי סדרת Yageo RC, ורכיבי רגליים לפי מידות Yageo MFR. ברכיבי רגליים המתח המרבי מחושב לפי הספק בלבד, לכן בהתנגדות גבוהה בדקו בדף הנתונים. מומלץ לא לעבור 50% עומס.',
+byCode:'לפי סימון',capIn:'מה כתוב על הקבל',byCap:'לפי קיבול',cap:'קיבול',tol:'סטייה',capNote:'הסימון מתעדכן על הציור. קוד בן שלוש ספרות הוא תמיד בפיקו־פאראד: שתי ספרות ומספר האפסים אחריהן.',diel:'סוג חומר קרמי',dmin:'טמפרטורה מינימלית',dmax:'טמפרטורה מקסימלית',dchg:'שינוי קיבול',c0g:'קבלי C0G (נקראים גם NP0) הם סוג נפרד ויציב במיוחד: 0±30 ppm/°C.',
+byInd:'לפי השראות',ind:'השראות',lsmdT:'קוד על סליל SMD',lsmdIn:'הקלידו את הקוד שמודפס על הסליל',
+bands:'פסים',d:'ספרה',mult:'מכפיל',tcr:'מקדם טמפ׳',none:'ללא',range:'טווח',nearest:'ערך תקני קרוב (E24)',code3:'קוד SMD בן 3 ספרות',code4:'קוד SMD בן 4 ספרות',code96:'קוד EIA-96',bad:'ערך לא תקין',rounded:'אין ייצוג מדויק במספר הפסים הזה. מוצג הערך הקרוב:',badrange:'הערך מחוץ לטווח שאפשר לסמן בפסים',badcode:'לא זיהיתי את הקוד',jumper:'0Ω, מגשר (לא מסומן בפסים)',
+fit:'המארז הקטן ביותר עד 50% עומס',nofit:'אין מתאים ברשימה',rated:'נקוב',vmax:'מתח מרבי',imax:'זרם מרבי',over:'חורג',load:'עומס',vlim:'מתח חורג',
+fixv:'הקלידו ערך תקין בכל השדות',upto:'עד',volts:'מתח נקוב',unread:'הסימון לא זוהה',nocode:'אין קוד תלת־ספרתי לערך הזה',dl:(a,b,c)=>`${a} עד ${b}, שינוי ${c}`,
+black:'שחור',brown:'חום',red:'אדום',orange:'כתום',yellow:'צהוב',green:'ירוק',blue:'כחול',violet:'סגול',grey:'אפור',white:'לבן',gold:'זהב',silver:'כסף',pink:'ורוד'};
+const EN={title:'Component calculator',resistor:'Resistor',power:'Power',capacitor:'Capacitor',inductor:'Inductor',light:'Light',dark:'Dark',
+byColor:'From colors',byOhm:'From resistance',ohms:'Resistance',smdTitle:'Code on an SMD resistor',smdIn:'Type the code printed on the resistor',known:'What you know',volt:'Voltage across it (V)',amp:'Current through it (mA)',watt:'Power (W)',amount:'Value',temp:'Ambient temperature (°C)',axial:'Through-hole (axial)',
+pnote:'Rated power holds up to 70°C and falls linearly above it. SMD figures follow the Yageo RC series, through-hole sizes the Yageo MFR series. For through-hole parts the maximum voltage comes from power alone, so check the datasheet at high resistance. Staying under 50% load is good practice.',
+byCode:'From the marking',capIn:'What is printed on the capacitor',byCap:'From capacitance',cap:'Capacitance',tol:'Tolerance',capNote:'The marking on the drawing updates. A three-digit code is always in picofarads: two digits, then the number of zeros.',diel:'Ceramic type',dmin:'Lowest temperature',dmax:'Highest temperature',dchg:'Capacitance change',c0g:'C0G (also called NP0) is a separate, very stable class: 0±30 ppm/°C.',
+byInd:'From inductance',ind:'Inductance',lsmdT:'Code on an SMD inductor',lsmdIn:'Type the code printed on the inductor',
+bands:'bands',d:'Digit',mult:'Multiplier',tcr:'Temp. coeff.',none:'None',range:'Range',nearest:'Nearest standard value (E24)',code3:'SMD code, 3 digits',code4:'SMD code, 4 digits',code96:'EIA-96 code',bad:'Not a valid value',rounded:'This many bands cannot show it exactly. Showing the closest value:',badrange:'Outside the range that bands can mark',badcode:'Code not recognised',jumper:'0Ω jumper (not marked with these bands)',
+fit:'Smallest package under 50% load',nofit:'none in this list',rated:'Rated',vmax:'Max voltage',imax:'Max current',over:'Over limit',load:'Load',vlim:'Voltage too high',
+fixv:'Enter a valid value in every field',upto:'up to',volts:'Rated voltage',unread:'Marking not recognised',nocode:'No three-digit code for this value',dl:(a,b,c)=>`${a} to ${b}, change ${c}`,
+black:'Black',brown:'Brown',red:'Red',orange:'Orange',yellow:'Yellow',green:'Green',blue:'Blue',violet:'Violet',grey:'Grey',white:'White',gold:'Gold',silver:'Silver',pink:'Pink'};
+const HEX={black:'#161616',brown:'#7a3f16',red:'#d3202a',orange:'#f57c14',yellow:'#ffd91a',green:'#1d9447',blue:'#1f55c4',violet:'#8a3fb5',grey:'#8b8f94',white:'#ffffff',gold:'#c79a2b',silver:'#c5cacf',pink:'#ff9ec4'};
+const DIG=['black','brown','red','orange','yellow','green','blue','violet','grey','white'];
+const EXP={pink:-3,silver:-2,gold:-1};DIG.forEach((c,i)=>EXP[c]=i);
+const RT={brown:1,red:2,orange:.05,yellow:.02,green:.5,blue:.25,violet:.1,grey:.01,gold:5,silver:10};
+const LT={black:20,brown:1,red:2,orange:3,yellow:4,gold:5,silver:10};
+const TC={black:250,brown:100,red:50,orange:15,yellow:25,green:20,blue:10,violet:5,grey:1};
+const E24=[10,11,12,13,15,16,18,20,22,24,27,30,33,36,39,43,47,51,56,62,68,75,82,91];
+const E96=Array.from({length:96},(_,i)=>Math.round(100*10**(i/96)));
+const UN={R:[['mΩ',1e-3],['Ω',1],['kΩ',1e3],['MΩ',1e6],['GΩ',1e9]],C:[['pF',1e-12],['nF',1e-9],['µF',1e-6],['mF',1e-3]],L:[['nH',1e-9],['µH',1e-6],['mH',1e-3],['H',1]]};
+const DEF={lang:'he',mode:'',r:{n:4,b:['yellow','violet','red','gold'],sel:0},l:{n:4,b:['brown','black','brown','silver'],sel:0},
+ p:{k:'V',v:'12',t:'25',set:'smd'},c:{code:'104K',d:['X','7','R']}};
+let S=DEF;
+const t=k=>(S.lang==='he'?HE:EN)[k];
+const ltr=s=>`<bdi>${s}</bdi>`,esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const num=(s,zero)=>{s=String(s).trim().replace(',','.');const v=/^(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s)?+s:NaN;return zero?v:v>0?v:NaN};
+const clean=(v,n=4)=>String(+(+v).toPrecision(n));
+const PRE=[[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p']];
+const fmt=(v,u,n=4)=>{if(!v)return '0 '+u;if(u==='Ω'&&v<1&&v>=.01)return clean(v,n)+' Ω';const a=+Math.abs(v).toPrecision(n),p=PRE.find(q=>a>=q[0]*.9999999)||PRE[7];return clean(v/p[0],n)+' '+p[1]+u};
+const save=()=>{try{localStorage.setItem('comp-calc',JSON.stringify(S))}catch{}};
+const opts=(k,s)=>UN[k].map(([n,m])=>`<option value="${m}"${m===s?' selected':''}>${n}</option>`).join('');
+const pick=(k,v)=>k==='R'&&v<1&&v>=.01?UN.R[1]:[...UN[k]].reverse().find(q=>v>=q[1]*.9999999)||UN[k][0];
+const put=(i,u,k,v)=>{const q=pick(k,v);$(i).value=clean(v/q[1],6);$(u).value=q[1]};
+
+// ---- colour bands
+const KIND={r:{digits:o=>o.n-(o.n===6?3:o.n===3?1:2),tol:RT,min:-3,max:9,unit:'Ω',base:1,uk:'R',def:'gold',body:'#e4c592'},l:{digits:()=>2,tol:LT,min:-2,max:4,unit:'H',base:1e-6,uk:'L',def:'silver',body:'#5fb08a'}};
+const role=(k,i)=>{const o=S[k],d=KIND[k].digits(o);return i<d?'d':i===d?'m':i===d+1?'t':'c'};
+const val=k=>{const o=S[k],d=KIND[k].digits(o);let n=0;for(let i=0;i<d;i++)n=n*10+DIG.indexOf(o.b[i]);return +(n*10**EXP[o.b[d]]*KIND[k].base).toPrecision(6)};
+const tolOf=k=>{const o=S[k],d=KIND[k].digits(o);return o.b[d+1]?KIND[k].tol[o.b[d+1]]:20};
+const toBands=(k,v)=>{const K=KIND[k],o=S[k],n=K.digits(o);let[m,e]=(v/K.base).toExponential(n-1).split('e');let d=+m.replace('.',''),x=+e-(n-1);
+ if(x<K.min){d=Math.round(+(v/K.base/10**K.min).toPrecision(9));x=K.min}if(x>K.max||d<1)return false;
+ const col=Object.keys(EXP).find(c=>EXP[c]===x);o.b.splice(0,n+1,...String(d).padStart(n,'0').split('').map(c=>DIG[c]),col);return true};
+const setN=n=>{const v=val('r'),tc=S.r.b[KIND.r.digits(S.r)+1]||'gold',c=S.r.b[5]||'brown';S.r.n=n;const d=KIND.r.digits(S.r);S.r.b=Array(d+1).fill('black');toBands('r',v);if(n>3)S.r.b.push(n>4&&tc==='gold'?'brown':tc);if(n===6)S.r.b.push(c);S.r.sel=0};
+const drawBands=k=>{const o=S[k],body=k==='r'&&o.n>4?'#8cc3dc':KIND[k].body,n=o.b.length;
+ const P='M150 62C150 38 172 30 200 30C232 30 238 46 262 46H418C442 46 448 30 480 30C508 30 530 38 530 62V138C530 162 508 170 480 170C448 170 442 154 418 154H262C238 154 232 170 200 170C172 170 150 162 150 138Z';
+ const X={3:[176,268,324],4:[176,264,316,466],5:[176,256,304,352,466],6:[176,252,296,340,390,466]}[n];
+ $(k+'svg').innerHTML=`<svg viewBox="0 0 680 200" role="group" aria-label="${t(k==='r'?'resistor':'inductor')}"><defs><clipPath id="cp${k}"><path d="${P}"/></clipPath><linearGradient id="gr${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".2" stop-color="#fff" stop-opacity=".45"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient></defs>
+ <path d="M0 100H680" stroke="#c9d0d2" stroke-width="13"/><path d="M0 104H680" stroke="#8d989b" stroke-width="4"/><path d="${P}" fill="${body}"/><g clip-path="url(#cp${k})">${o.b.map((c,i)=>`<rect class="bd" data-i="${i}" x="${X[i]}" y="20" width="34" height="160" fill="${HEX[c]}"/>`).join('')}</g><path d="${P}" fill="url(#gr${k})" pointer-events="none"/><path d="M${X[o.sel]+17} 178l11 17h-22z" fill="#ffb38f"/></svg>`};
+const label=(k,i)=>{const r=role(k,i);return r==='d'?t('d')+' '+(i+1):t({m:'mult',t:'tol',c:'tcr'}[r])};
+const renderBands=k=>{const o=S[k],K=KIND[k],u=k==='r'?'Ω':'µH',v=val(k),tol=tolOf(k);drawBands(k);
+ if(k==='r')$('rcount').innerHTML=[3,4,5,6].map(n=>`<button data-n="${n}" aria-pressed="${n===o.n}">${n} ${t('bands')}</button>`).join('');
+ $(k+'tabs').innerHTML=o.b.map((c,i)=>`<button data-i="${i}" aria-pressed="${i===o.sel}">${label(k,i)}</button>`).join('');
+ const r=role(k,o.sel);let cs=r==='d'?DIG:r==='m'?Object.keys(EXP).filter(c=>EXP[c]>=K.min&&EXP[c]<=K.max).sort((a,b)=>EXP[a]-EXP[b]):Object.keys(r==='t'?K.tol:TC);
+ const m=c=>r==='d'?DIG.indexOf(c):r==='m'?'×'+fmt(10**EXP[c],'',3).replace(/^1 m$/,'0.001').replace(/^10 m$/,'0.01').replace(/^100 m$/,'0.1').replace(' ',''):r==='t'?'±'+K.tol[c]+'%':TC[c]+' ppm/K';
+ $(k+'pal').innerHTML=cs.map(c=>`<button data-c="${c}" aria-pressed="${o.b[o.sel]===c}"><i style="background:${HEX[c]}"></i><b>${ltr(m(c))}</b><span>${t(c)}</span></button>`).join('');
+ $(k+'big').innerHTML=ltr(v?fmt(v,K.unit):'0 '+u);
+ $(k+'sub').innerHTML=ltr('±'+tol+'%')+(o.n===6?' · '+ltr(TC[o.b[5]]+' ppm/K'):'')+' · '+ltr(fmt(v*(1-tol/100),K.unit)+' – '+fmt(v*(1+tol/100),K.unit));
+ if(k==='r')rInfo(v)};
+const smd=(v,n)=>{if(!v)return '0';const lim=10**(n-1);if(v<lim){const s=clean(v,n-1);if(Math.abs(+s-v)>v*1e-6)return '–';if(!s.includes('.'))return s.length===n-1?s+'0':s+'R'+'0'.repeat(Math.max(0,n-1-s.length));const q=s.replace(/^0/,'').replace('.','R');return q.length>n?'–':q.padEnd(n,'0')}
+ const[m,e]=v.toExponential(n-2).split('e');if(Math.abs(+m*10**+e-v)>v*1e-6||+e-(n-2)>9)return '–';return m.replace('.','')+(+e-(n-2))};
+const M96={'-3':'Z','-2':'Y','-1':'X',0:'A',1:'B',2:'C',3:'D',4:'E',5:'F'};
+const c96=v=>{if(!v)return '–';const[m,e]=v.toExponential(2).split('e'),i=E96.indexOf(+m.replace('.','')),l=M96[+e-2];return i<0||!l||Math.abs(+m*10**+e-v)>v*1e-6?'–':String(i+1).padStart(2,'0')+l};
+const near=v=>{const e=10**(Math.floor(Math.log10(v))-1);return [...E24,100].map(x=>x*e).reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a)};
+const rInfo=v=>{const s=v?near(v):0;$('rdl').innerHTML=[['code3',smd(v,3)],['code4',smd(v,4)],['code96',c96(v)],['nearest',v?fmt(s,'Ω')+(Math.abs(s/v-1)<1e-6?' ✓':` (${s>v?'+':'−'}${clean(Math.abs(s/v-1)*100,2)}%)`):'–']].map(([a,b])=>`<dt>${t(a)}</dt><dd>${ltr(b)}</dd>`).join('')};
+const msg=(id,s,e)=>{$(id).innerHTML=s||'';$(id).classList.toggle('err',!!e)};
+const applyV=(k,v,note)=>{if(!(v>0))return msg(note,t('bad'),1);if(!toBands(k,v))return msg(note,t('badrange'),1);const g=val(k);renderBands(k);msg(note,Math.abs(g/v-1)>1e-6?t('rounded')+' '+ltr(fmt(g,KIND[k].unit)):'');return true};
+const bandUI=k=>{const vi=k+'v',ui=k+'u',note=k+'note';
+ const sync=()=>{const v=val(k);if(v)put(vi,ui,KIND[k].uk,v);else $(vi).value='0';msg(note,'');msg(k+'smdnote','');$(k+'smd').value='';renderBands(k);if(k==='r')putP();save()};
+ $(k+'svg').onclick=e=>{const b=e.target.closest('.bd');if(b){S[k].sel=+b.dataset.i;renderBands(k);save()}};
+ $(k+'tabs').onclick=e=>{const b=e.target.closest('button');if(b){S[k].sel=+b.dataset.i;renderBands(k);$(k+'tabs').children[S[k].sel].focus();save()}};
+ $(k+'pal').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=S[k];o.b[o.sel]=b.dataset.c;if(o.sel<o.b.length-1)o.sel++;sync()};
+ $(vi).oninput=$(ui).onchange=()=>{applyV(k,num($(vi).value)*$(ui).value,note);if(k==='r')putP();save()};
+ return sync};
+const smdR=s=>{s=s.trim().toUpperCase();if(/^0+$/.test(s))return 0;let m;if(/^\d{3,4}$/.test(s))return +s.slice(0,-1)*10**+s.at(-1);if(/^\d*R\d*$/.test(s)&&/\d/.test(s))return +(s.replace('R','.').replace(/\.$/,''));
+ if(m=/^(\d\d)([ZYSXABHCDEF])$/.exec(s)){const x=E96[+m[1]-1],e={Z:-3,Y:-2,S:-1,X:-1,A:0,B:1,H:1,C:2,D:3,E:4,F:5}[m[2]];if(x)return +(x*10**e).toPrecision(6)}return NaN};
+const smdL=s=>{s=s.trim().toUpperCase().replace(/([\dRN])[JKMFG]$/,'$1');if(/^\d{3}$/.test(s))return +s.slice(0,2)*10**+s[2]*1e-6;if(/^\d*R\d*$/.test(s)&&/\d/.test(s))return +s.replace('R','.').replace(/\.$/,'')*1e-6;if(/^\d*N\d*$/.test(s)&&/\d/.test(s))return +s.replace('N','.').replace(/\.$/,'')*1e-9;return NaN};
+
+// ---- power
+const PK=[['smd','0201',.05,25,.6,.3,125],['smd','0402',.0625,50,1,.5],['smd','0603',.1,75,1.6,.8],['smd','0805',.125,150,2,1.25],['smd','1206',.25,200,3.1,1.6],['smd','1210',.5,200,3.1,2.6],['smd','2010',.75,200,5,2.5],['smd','2512',1,200,6.35,3.1],
+ ['ax','1/6 W',1/6,0,3.4,1.9],['ax','1/4 W mini',.25,0,3.4,1.9],['ax','1/4 W',.25,0,6.3,2.4],['ax','1/2 W mini',.5,0,6.3,2.4],['ax','1/2 W',.5,0,9,3.3],['ax','1 W mini',1,0,9,3.3],['ax','1 W',1,0,11.5,4.5],['ax','2 W mini',2,0,11.5,4.5],['ax','2 W',2,0,15.5,5],['ax','3 W mini',3,0,15.5,5]];
+const putP=()=>{const v=val('r');if(v)put('pr','pru','R',v);renderP()};
+const renderP=()=>{const R=num($('pr').value)*$('pru').value,x=num($('pv').value),T=+$('pt').value.trim().replace('−','-');for(const b of $('pseg').children)b.setAttribute('aria-pressed',b.dataset.k===S.p.set);
+ if(!(R>0)||!(x>0)||!$('pt').value.trim()||!isFinite(T)){$('pbig').textContent='–';$('psub').textContent=t('fixv');$('plist').innerHTML='';return}
+ const k=S.p.k,P=k==='V'?x*x/R:k==='I'?(x/1e3)**2*R:x,V=Math.sqrt(P*R);
+ const rows=PK.filter(q=>q[0]===S.p.set).map(q=>{const cap=q[2]*Math.max(0,Math.min(1,((q[6]||155)-T)/((q[6]||155)-70)));const vm=Math.min(Math.sqrt(cap*R),q[3]||1e9);return{q,cap,vm,ld:cap?P/cap:Infinity,hv:q[3]&&V>q[3]}});
+ const f=rows.find(r=>r.ld<=.5&&!r.hv);
+ $('pbig').innerHTML=ltr(fmt(P,'W',3));$('psub').innerHTML=t('fit')+': '+(f?ltr(f.q[1]):t('nofit'));
+ $('plist').innerHTML=rows.map(({q,cap,vm,ld,hv})=>{const s=S.p.set==='smd'?12:5.4,no=ld>1||hv;return `<div class="pk"><div class="d"><div class="${q[0]==='smd'?'chip':'ax'}" style="width:${q[4]*s}px;height:${q[5]*s}px;border-inline-width:${q[0]==='smd'?Math.max(1.5,q[4]*1.6):0}px"></div></div><div><b>${ltr(q[1])}</b><small>${ltr(q[4]+' × '+(q[0]==='ax'?'⌀':'')+q[5]+' mm')}</small></div><div>${ltr(fmt(vm,'V',3))}<small>${t('vmax')}</small></div><div>${ltr(fmt(vm/R,'A',3))}<small>${t('imax')}</small></div><div class="bar${no?' no':''}"><span>${t('rated')} ${ltr(fmt(cap,'W',3))}</span><div><i style="width:${Math.min(100,ld*100)}%"></i></div><span>${hv?t('vlim'):ld>9.99?t('over'):(no?t('over'):t('load'))+' '+ltr(ld<.01?'<1%':Math.ceil(ld*100-1e-9)+'%')}</span></div></div>`}).join('')};
+
+// ---- capacitor
+const CT={'':'–',B:'±0.1 pF',C:'±0.25 pF',D:'±0.5 pF',F:'±1%',G:'±2%',H:'±3%',J:'±5%',K:'±10%',M:'±20%',Z:'+80/−20%'};
+const VC={A:1,B:1.25,C:1.6,D:2,E:2.5,F:3.15,V:3.5,G:4,W:4.5,H:5,J:6.3,K:8};
+const capParse=raw=>{let s=raw.trim().replace(/μ/g,'µ').replace(',','.'),volt=0,m;
+ if(m=/^(.*?[a-zµ\s])(\d+(?:\.\d+)?)\s*V$/i.exec(s)){volt=+m[2];s=m[1]}
+ s=s.replace(/\s/g,'');
+ if((m=/^(\d*\.?\d*)([pnuµ])(\d*)F?([BCDFGHJKMZ])?$/i.exec(s))&&(m[1]||m[3])&&!(m[1].includes('.')&&m[3])){const n=+((m[1]||'0')+(m[3]?'.'+m[3]:''));if(!(n>0))return null;return{v:n*{p:1e-12,n:1e-9,u:1e-6,'µ':1e-6}[m[2].toLowerCase()],tol:(m[4]||'').toUpperCase(),volt}}
+ m=/^(?:(\d)([A-HJKVW]))?(\d*\.\d+|\d*R\d+|\d{1,3})([BCDFGHJKMZ])?$/.exec(s.toUpperCase());if(!m)return null;
+ if(m[1])volt=+(VC[m[2]]*10**+m[1]).toPrecision(4);const c=m[3];let v;
+ if(c.includes('.'))v=+c*1e-6;else if(c.includes('R'))v=+c.replace('R','.')*1e-12;else if(c.length===3){const e=+c[2];if(e===7)return null;v=+c.slice(0,2)*10**(e===9?-1:e===8?-2:e)*1e-12}else v=+c*1e-12;
+ return v>0?{v:+v.toPrecision(6),tol:m[4]||'',volt}:null};
+const capCode=v=>{const p=+(v/1e-12).toPrecision(6);if(p<10){const s=clean(p,2);return Math.abs(+s-p)<1e-6*p&&p>=.1?(s.includes('.')?s.replace(/^0/,'').replace('.','R'):s+'R0'):null}const[m,e]=p.toExponential(1).split('e');return Math.abs(+m*10**+e-p)>1e-6*p||+e-1>6?null:m.replace('.','')+(+e-1)};
+const renderC=(fill)=>{const q=capParse(S.c.code);const L=S.c.code.toUpperCase().slice(0,12)||'?';
+ $('csvg').innerHTML=`<svg viewBox="0 0 680 230" aria-hidden="true"><path d="M300 150V230M380 150V230" stroke="#c9d0d2" stroke-width="8"/><path d="M340 6C415 6 452 48 452 98C452 150 420 172 398 176L390 206H370L364 186H316L310 206H290L282 176C260 172 228 150 228 98C228 48 265 6 340 6Z" fill="#dd8a2f"/><path d="M340 6C415 6 452 48 452 98C452 150 420 172 398 176L390 206H370L364 186C420 160 424 60 340 6Z" fill="#b5661a"/><path d="M252 84C258 50 284 28 318 24" fill="none" stroke="#f6bd78" stroke-width="9" stroke-linecap="round"/><text x="336" y="${116}" text-anchor="middle" font-family="Rubik,Arial" font-weight="700" font-size="${Math.min(50,250/Math.max(4,L.length))}" fill="#2a1503">${esc(S.c.codeUser?S.c.code.slice(0,12):L)}</text></svg>`;
+ if(!q){$('cbig').textContent='–';$('csub').textContent=t('unread');msg('cnote',t('badcode'),1);return}
+ msg('cnote','');const p=q.v/1e-12;$('cbig').innerHTML=ltr(fmt(q.v,'F'));
+ const alt=UN.C.slice(0,3).map(([n,m])=>[q.v/m,n]).filter(([x])=>x>=.001&&x<1e6).map(([x,n])=>clean(x,5)+' '+n).join(' = ');
+ $('csub').innerHTML=[ltr(alt),q.tol&&ltr(CT[q.tol]),q.volt&&t('volts')+' '+ltr(q.volt+' V')].filter(Boolean).join(' · ');
+ if(fill){put('cv','cu','C',q.v);$('ct').value=q.tol}};
+const renderD=()=>{const D1={X:'−55°C',Y:'−30°C',Z:'+10°C'},D2={4:'+65°C',5:'+85°C',6:'+105°C',7:'+125°C',8:'+150°C',9:'+200°C'},D3={P:'±10%',R:'±15%',S:'±22%',T:'+22/−33%',U:'+22/−56%',V:'+22/−82%'};
+ [['d1',D1],['d2',D2],['d3',D3]].forEach(([i,o],n)=>{$(i).innerHTML=Object.keys(o).map(k=>`<option value="${k}">${k} (${o[k]})</option>`).join('');$(i).value=S.c.d[n]});
+ $('dout').innerHTML=`<b style="font-size:24px">${ltr(S.c.d.join(''))}</b> · ${t('dl')(ltr(D1[S.c.d[0]]),ltr(D2[S.c.d[1]]),ltr(D3[S.c.d[2]]))}`};
+
+// ---- shell
+const V=['resistor','power','capacitor','inductor'];
+const route=()=>{const h=V.includes(location.hash.slice(1))?location.hash.slice(1):S.view&&V.includes(S.view)?S.view:V[0];S.view=h;for(const v of V)$('s-'+v).hidden=v!==h;for(const a of $('nav').children){const on=a.hash==='#'+h;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(on)$('nav').scrollLeft+=a.getBoundingClientRect().left-$('nav').getBoundingClientRect().left-60}save()};
+const isDark=()=>getComputedStyle(document.body).colorScheme==='dark'||(getComputedStyle(document.body).colorScheme!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches);
+const shell=()=>{const h=document.documentElement;h.lang=S.lang;h.dir=S.lang==='he'?'rtl':'ltr';S.mode?document.body.dataset.mode=S.mode:delete document.body.dataset.mode;for(const e of document.querySelectorAll('[data-t]'))e.textContent=t(e.dataset.t);$('lang').textContent=S.lang==='he'?'English':'עברית';$('mode').textContent=t(isDark()?'light':'dark')};
+const all=()=>{shell();renderBands('r');renderBands('l');renderP();renderC();renderD()};
+const start=d=>{let o=null;try{o=JSON.parse(localStorage.getItem('comp-calc'))}catch{}
+ if(d&&d.r)o=d;if(o&&o.r)S={...DEF,...o};
+ for(const[i,k]of[['ru','R'],['pru','R'],['cu','C'],['lu','L']])$(i).innerHTML=opts(k);
+ $('ct').innerHTML=Object.entries(CT).map(([k,v])=>`<option value="${k}">${k?k+' ':''}${v}</option>`).join('');
+ $('cex').innerHTML=['104K','2A473J','4n7','220','1H105Z','.047'].map(c=>`<button>${ltr(c)}</button>`).join('');
+ const sr=bandUI('r');bandUI('l');put('rv','ru','R',val('r')||1);put('pr','pru','R',val('r')||1);put('lv','lu','L',val('l')||1e-6);
+ $('pk').value=S.p.k;$('pv').value=S.p.v;$('pt').value=S.p.t;$('cc').value=S.c.code;
+ $('rcount').onclick=e=>{const b=e.target.closest('button');if(b){setN(+b.dataset.n);sr()}};
+ $('rsmd').oninput=()=>{const s=$('rsmd').value;if(!s.trim())return msg('rsmdnote','');const v=smdR(s);if(v===0)return msg('rsmdnote',t('jumper'));if(!(v>0))return msg('rsmdnote',t('badcode'),1);if(S.r.n<5&&Math.abs(+v.toPrecision(2)/v-1)>1e-9)setN(5);if(applyV('r',v,'rnote')){msg('rsmdnote',ltr(fmt(v,'Ω')));put('rv','ru','R',v);putP();save()}};
+ $('lsmd').oninput=()=>{const s=$('lsmd').value;if(!s.trim())return msg('lsmdnote','');const v=smdL(s);if(!(v>0))return msg('lsmdnote',t('badcode'),1);msg('lsmdnote',ltr(fmt(v,'H')));put('lv','lu','L',v);applyV('l',v,'lnote');save()};
+ $('pr').oninput=$('pru').onchange=()=>renderP();
+ $('pk').onchange=$('pv').oninput=$('pt').oninput=()=>{Object.assign(S.p,{k:$('pk').value,v:$('pv').value,t:$('pt').value});renderP();save()};
+ $('pseg').onclick=e=>{const b=e.target.closest('button');if(b){S.p.set=b.dataset.k;renderP();save()}};
+ $('cc').oninput=()=>{S.c.code=$('cc').value;S.c.codeUser=1;renderC(1);save()};
+ $('cex').onclick=e=>{const b=e.target.closest('button');if(b){$('cc').value=b.textContent;$('cc').oninput()}};
+ $('cv').oninput=$('cu').onchange=$('ct').onchange=()=>{const v=num($('cv').value)*$('cu').value;if(!(v>0))return msg('cnote',t('bad'),1);const c=capCode(v),q=pick('C',v);S.c.codeUser=1;S.c.code=(c||clean(v/q[1],6)+q[0][0])+$('ct').value;if(!capParse(S.c.code))S.c.code=clean(v/1e-6,6)+'µ'+$('ct').value;$('cc').value=S.c.code;renderC();if(!c)msg('cnote',t('nocode'));save()};
+ ['d1','d2','d3'].forEach((i,n)=>$(i).onchange=()=>{S.c.d[n]=$(i).value;renderD();save()});
+ $('lang').onclick=()=>{S.lang=S.lang==='he'?'en':'he';all();save()};
+ $('mode').onclick=()=>{S.mode=isDark()?'light':'dark';shell();save()};
+ addEventListener('hashchange',route);const themeMO=new MutationObserver(shell);themeMO.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+ all();const q=capParse(S.c.code);if(q){put('cv','cu','C',q.v);$('ct').value=q.tol}route()};
+window.__t={smdR,smdL,capParse,capCode,smd,c96,near};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(start):start(hot?.data);
+}</script></body></html>
